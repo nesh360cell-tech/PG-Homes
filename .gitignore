@@ -1,0 +1,32 @@
+node_modules/
+dist/
+coverage/
+apps/api/src/generated/prisma/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+apps/app/build/
+backups/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Credentials
+
+*service-account*
+*credentials*
+
+# Dependencies and generated files
+node_modules/
+build/
+.dart_tool/

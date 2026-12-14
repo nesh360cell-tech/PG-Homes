@@ -1,0 +1,147 @@
+<header class="site-header">
+  <a class="brand" href="#" aria-label="Storybook home"><span class="brand-mark">S</span><span>Storybook</span></a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <a href="#develop">Product</a><a href="#integrations">Integrations</a><a href="#community">Community</a><a href="#resources">Resources</a>
+  </nav>
+  <div class="header-actions">
+    <button class="search-trigger" type="button" (click)="toggleSearch()" aria-label="Search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><span>Search docs</span><kbd>⌘ K</kbd>
+    </button>
+    <a class="header-cta" href="#get-started">Get started</a>
+    <button class="menu-trigger" type="button" (click)="toggleMenu()" [attr.aria-expanded]="isMenuOpen()" aria-label="Toggle navigation"><span></span><span></span></button>
+  </div>
+</header>
+
+@if (isMenuOpen()) {
+  <nav class="mobile-menu" aria-label="Mobile navigation">
+    <a href="#develop" (click)="closeMenu()">Product</a><a href="#integrations" (click)="closeMenu()">Integrations</a>
+    <a href="#community" (click)="closeMenu()">Community</a><a href="#resources" (click)="closeMenu()">Resources</a>
+    <a href="#get-started" (click)="closeMenu()">Get started</a>
+  </nav>
+}
+
+<main>
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-copy">
+        <a class="announcement" href="#integrations"><span>✳</span> Meet your new AI-powered workflow <b>↗</b></a>
+        <h1>Build, test &amp; document <span>components</span></h1>
+        <p class="hero-description">A frontend workshop for building UI components and pages in isolation. Bring your ideas to life, test every state, and ship with confidence.</p>
+        <div class="hero-actions"><a class="button button-light" href="#get-started">Get started <span>→</span></a><a class="button button-outline" href="#develop"><span class="play-icon">▶</span> See how it works</a></div>
+        <div class="hero-stats"><div><strong>v10</strong><span>Latest release</span></div><div><strong>134m+</strong><span>Monthly installs</span></div><div><strong>2,282</strong><span>Contributors</span></div></div>
+      </div>
+
+      <div class="workbench" aria-label="Interactive component preview">
+        <div class="workbench-topbar"><div class="window-dots"><i></i><i></i><i></i></div><span class="workbench-title">your-project <b>/</b> Storybook</span><span class="workbench-status"><i></i> Local</span></div>
+        <div class="workbench-body">
+          <aside class="storybook-sidebar">
+            <div class="sidebar-search">⌕ <span>Find components</span></div><div class="sidebar-label">COMPONENTS</div>
+            <div class="tree-row active"><span>⌄</span><b>▱</b> ProductCard</div>
+            <div class="tree-child selected">◦ &nbsp;Default</div><div class="tree-child">◦ &nbsp;Added to cart</div><div class="tree-child">◦ &nbsp;Out of stock</div>
+            <div class="tree-row"><span>›</span><b>▱</b> Button</div><div class="tree-row"><span>›</span><b>▱</b> Avatar</div><div class="tree-row"><span>›</span><b>▱</b> Navigation</div>
+            <div class="sidebar-label docs-label">DOCUMENTATION</div><div class="tree-row">▤ &nbsp;Introduction</div>
+            <div class="sidebar-footer"><span class="avatar-stack"><i>J</i><i>M</i><i>A</i></span> Your team</div>
+          </aside>
+          <div class="preview-area">
+            <div class="preview-toolbar"><span class="toolbar-active">Preview</span><span>⤢</span><span>⋯</span></div>
+            <div class="preview-canvas">
+              <article class="product-card">
+                <div class="product-image" [class.product-yellow]="selectedColor() === 'Yellow'" [class.product-white]="selectedColor() === 'White'">
+                  <div class="helmet"><div class="helmet-shell"></div><div class="helmet-visor"></div><div class="helmet-shine"></div></div><span class="image-tag">NEW ARRIVAL</span>
+                </div>
+                <div class="product-info"><div class="product-rating"><span>★★★★★</span> <small>4.9 (128)</small></div><h3>Space Helmet X24</h3><p>Made for the long way around.</p>
+                  <div class="product-bottom"><strong>$249.00</strong><button type="button" [disabled]="selectedStory() === 'Out of stock'" (click)="addToCart()">{{ selectedStory() === 'Out of stock' ? 'Out of stock' : isAdded() ? 'Added ✓' : 'Add to cart' }}</button></div>
+                </div>
+              </article>
+            </div>
+            <div class="addons">
+              <div class="addon-tabs"><button type="button" class="addon-active">Controls</button><button type="button">Actions</button><button type="button">Accessibility</button></div>
+              <div class="control-row"><span>productTitle</span><strong>Space Helmet X24</strong></div><div class="control-row"><span>backgroundColor</span><i class="color-swatch"></i></div>
+              <div class="control-row"><span>selectedColor</span><div class="color-options">
+                <button type="button" [class.color-selected]="selectedColor() === 'White'" (click)="selectColor('White')">White</button>
+                <button type="button" [class.color-selected]="selectedColor() === 'Space Grey'" (click)="selectColor('Space Grey')">Space Grey</button>
+                <button type="button" [class.color-selected]="selectedColor() === 'Yellow'" (click)="selectColor('Yellow')">Yellow</button>
+              </div></div>
+              <div class="control-row story-row"><span>Story</span><div class="story-options">
+                <button type="button" [class.story-selected]="selectedStory() === 'Default'" (click)="selectStory('Default')">Default</button>
+                <button type="button" [class.story-selected]="selectedStory() === 'Added to cart'" (click)="selectStory('Added to cart')">Added to cart</button>
+                <button type="button" [class.story-selected]="selectedStory() === 'Out of stock'" (click)="selectStory('Out of stock')">Out of stock</button>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-caption"><span></span> YOUR COMPONENTS. YOUR WORKFLOW. <span></span></div>
+  </section>
+
+  <section class="develop section-wrap" id="develop">
+    <div class="section-heading"><span class="eyebrow">A BETTER WAY TO BUILD UI</span><h2>Develop durable interfaces.<br><span>One component at a time.</span></h2>
+      <p>Build your UI in a sandbox made for creativity, not configuration. Storybook keeps the focus on your components—so your team can move faster together.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card feature-card-large">
+        <div class="feature-visual code-visual"><div class="code-window"><div class="code-window-top"><i></i><i></i><i></i><span>ProductCard.stories.ts</span></div>
+          <div class="code-lines"><span><b>1</b> <em>export</em> <em>default</em> &#123;</span><span><b>2</b> &nbsp; title: <mark>'Shop/ProductCard'</mark>,</span><span><b>3</b> &nbsp; component: ProductCard,</span><span><b>4</b> &#125;;</span><span><b>5</b></span><span><b>6</b> <em>export const</em> Default = &#123;</span><span><b>7</b> &nbsp; args: &#123; title: <mark>'Space Helmet X24'</mark> &#125;</span></div>
+        </div><div class="code-chip">✦ &nbsp;Built in isolation</div></div>
+        <div class="feature-copy"><span class="feature-number">01 / DEVELOP</span><h3>Build UI without the busywork</h3><p>Create components and pages without needing to spin up data, APIs, or the rest of your app.</p><a href="#get-started">Explore component development <span>→</span></a></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-visual state-visual"><div class="state-card"><span class="state-avatar">JD</span><span><b>Jordan Davis</b><small>Product designer</small></span><span class="state-menu">•••</span></div>
+          <div class="state-bubble">Can you review the new profile card?</div><div class="state-card state-card-reply"><span class="state-avatar purple">ML</span><span><b>Morgan Lee</b><small>Looks great! ✨</small></span></div><div class="state-label"><span></span> INTERACTIVE STORY</div>
+        </div>
+        <div class="feature-copy"><span class="feature-number">02 / TEST</span><h3>Make edge cases easy</h3><p>Capture tricky states as stories, then come back to them for a reliable, repeatable test.</p><a href="#resources">Learn about UI testing <span>→</span></a></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-visual docs-visual"><div class="docs-sheet"><div class="docs-heading">Button</div><div class="docs-rule"></div><div class="docs-pill">Primary button</div><div class="docs-line long"></div><div class="docs-line"></div>
+          <div class="docs-props"><span>Property</span><span>Type</span><span>Default</span></div><div class="docs-row"><b>size</b><span>string</span><code>'medium'</code></div><div class="docs-row"><b>variant</b><span>string</span><code>'primary'</code></div>
+        </div><div class="docs-float">⌘ &nbsp; Shared with your team</div></div>
+        <div class="feature-copy"><span class="feature-number">03 / DOCUMENT</span><h3>Give great UI a home</h3><p>Bring stories, usage examples, and documentation together where everyone can find them.</p><a href="#resources">Discover documentation <span>→</span></a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="integrations" id="integrations"><div class="integrations-inner section-wrap">
+    <div class="integrations-copy"><span class="eyebrow">FITS RIGHT IN</span><h2>Your stack.<br><span>Your way of working.</span></h2>
+      <p>Adopt Storybook incrementally and keep the tools your team already loves. From your first component to your full design system.</p><a href="#get-started" class="text-link">Browse integrations <span>→</span></a>
+      <div class="integration-stats"><div><strong>400<span>+</span></strong><small>Integrations</small></div><div><strong>35<span>M</span></strong><small>Downloads / week</small></div></div>
+    </div>
+    <div class="logo-cloud" aria-label="Popular tools">
+      <span class="tool-logo logo-vite">ϟ <b>Vite</b></span><span class="tool-logo logo-figma"><i>F</i> Figma</span><span class="tool-logo logo-react">⚛ <b>React</b></span>
+      <span class="tool-logo logo-vue"><i>V</i> Vue</span><span class="tool-logo logo-jest">◉ <b>Jest</b></span><span class="tool-logo logo-next">▲ <b>Next.js</b></span>
+      <span class="tool-logo logo-tailwind">≋ <b>Tailwind</b></span><span class="tool-logo logo-playwright">◉ <b>Playwright</b></span><span class="tool-logo logo-angular">◈ <b>Angular</b></span>
+      <div class="logo-cloud-caption">Works with the tools you use every day</div>
+    </div>
+  </div></section>
+
+  <section class="community section-wrap" id="community">
+    <div class="community-copy"><span class="eyebrow">MADE FOR THE MAKERS</span><h2>A community building<br>better interfaces.</h2>
+      <p>Join the people shaping the future of UI development. Share what you’re making, learn from each other, and help make the web a little better.</p><a href="#get-started" class="button button-dark">Join the community <span>→</span></a>
+    </div>
+    <div class="community-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core"><span class="brand-mark">S</span></div>
+      <div class="orbit-avatar orbit-a">JS</div><div class="orbit-avatar orbit-b">✦</div><div class="orbit-avatar orbit-c">UX</div><div class="orbit-avatar orbit-d">⚡</div><div class="orbit-label">made together</div>
+    </div>
+  </section>
+
+  <section class="get-started" id="get-started"><div class="get-started-inner"><span class="eyebrow">YOUR NEXT GREAT UI STARTS HERE</span><h2>Make something<br><span>worth sharing.</span></h2>
+    <p>Free and open source. Ready when you are.</p><div class="hero-actions"><a class="button button-light" href="https://storybook.js.org/docs" target="_blank" rel="noreferrer">Get started <span>→</span></a><a class="button button-outline" href="https://github.com/storybookjs/storybook" target="_blank" rel="noreferrer">View on GitHub ↗</a></div>
+  </div></section>
+</main>
+
+<footer class="site-footer" id="resources"><a class="brand footer-brand" href="#" aria-label="Storybook home"><span class="brand-mark">S</span><span>Storybook</span></a>
+  <p>Made for frontend developers, everywhere.</p><div class="footer-links"><a href="#develop">Docs</a><a href="#integrations">Integrations</a><a href="#community">Community</a><a href="https://github.com/storybookjs/storybook" target="_blank" rel="noreferrer">GitHub ↗</a></div><span class="copyright">Open source, always.</span>
+</footer>
+
+@if (isSearchOpen()) {
+  <div class="search-backdrop" (click)="closeSearch()">
+    <section class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the site" (click)="$event.stopPropagation()">
+      <div class="search-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 4 4"></path></svg><input autofocus type="search" placeholder="Search documentation..." (input)="onSearchInput($event)"><kbd>ESC</kbd></div>
+      <div class="search-results">
+        @for (result of searchResults(); track result) {
+          <a href="#resources" (click)="closeSearch()"><span class="result-icon">↗</span>{{ result }}<span class="result-arrow">→</span></a>
+        } @empty { <p>No results found. Try “components” or “testing”.</p> }
+      </div>
+      <div class="search-hint">Search docs and resources <span>Powered by Storybook</span></div>
+    </section>
+  </div>
+}

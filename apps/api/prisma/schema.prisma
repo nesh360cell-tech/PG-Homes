@@ -1,0 +1,1343 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "cjs"
+  importFileExtension    = "js"
+  generatedFileExtension = "ts"
+}
+
+enum NotificationType {
+  TENANT_WELCOME
+  RENT_INVOICE
+  RENT_REMINDER
+  TEST
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SKIPPED
+  CANCELLED
+}
+
+enum WhatsAppTemplateType {
+  TENANT_WELCOME
+  RENT_REMINDER
+}
+
+enum WhatsAppTemplateStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  PAUSED
+  DISABLED
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AllocationStatus {
+  ACTIVE
+  ENDED
+  CANCELLED
+  SETTLEMENT_PENDING
+}
+
+enum PropertyType {
+  WOMENS_PG
+  MENS_PG
+  FAMILY_PG
+}
+
+enum LinkType {
+  FORM
+  SHEET
+  DOCUMENT
+  URL
+}
+
+enum InvoiceKind {
+  GENERAL
+  RENT
+  DEPOSIT
+  SETTLEMENT
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum RefundMethod {
+  RAZORPAY
+  CASH
+  BANK
+}
+
+enum PaymentOrderStatus {
+  CREATING
+  OPEN
+  PAID
+  OVERPAID
+  FAILED
+  EXPIRED
+  CANCELLED
+  RECONCILIATION_REQUIRED
+}
+
+enum PaymentAttemptStatus {
+  ORDER_CREATED
+  ORDER_FAILED
+  CAPTURED
+  FAILED
+  REFUND_PROCESSED
+  REFUND_FAILED
+  RECONCILIATION_REQUIRED
+}
+
+enum LedgerEntryType {
+  PAYMENT
+  REFUND
+  REVERSAL
+  ADJUSTMENT
+}
+
+enum LedgerDirection {
+  IN
+  OUT
+}
+
+enum ReceiptDocumentType {
+  PAYMENT
+  REFUND
+  ADJUSTMENT
+}
+
+enum DepositSettlementStatus {
+  DRAFT
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+enum SettlementDeductionType {
+  UNPAID_INVOICE
+  RENT
+  DAMAGE
+  UTILITIES
+  CLEANING
+  OTHER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  LOST
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ComplaintPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum VisitorStatus {
+  EXPECTED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+}
+
+enum ExpenseStatus {
+  DRAFT
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum IntakeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ChangeRequestEntityType {
+  PROPERTY
+  BUILDING
+  FLOOR
+  ROOM
+  BED
+}
+
+enum ChangeRequestAction {
+  DELETE
+  MODIFY
+}
+
+enum ChangeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ReportRunType {
+  OCCUPANCY
+  FINANCIAL
+  TENANTS
+  PROPERTY_PERFORMANCE
+  CUSTOM
+}
+
+enum SupportTicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model Organization {
+  id                            String   @id @default(cuid())
+  name                          String
+  slug                          String   @unique
+  isActive                      Boolean  @default(true)
+  allowPartialPayments          Boolean  @default(false)
+  minPartialAmountPaise         BigInt   @default(100)
+  maxPartialPaymentsPerInvoice  Int?
+  rentInvoiceLeadDays           Int      @default(5)
+  invoiceGraceDays              Int      @default(0)
+  depositSettlementDeadlineDays Int      @default(7)
+  nextComplaintTicketNumber     Int      @default(1)
+  complaintSlaHours             Int      @default(48)
+  nextReceiptNumber             BigInt   @default(1)
+  createdAt                     DateTime @default(now())
+  updatedAt                     DateTime @updatedAt
+
+  properties            Property[]
+  buildings             Building[]
+  floors                Floor[]
+  rooms                 Room[]
+  beds                  Bed[]
+  memberships           UserMembership[]
+  propertyAssigns       PropertyAssignment[]
+  tenants               Tenant[]
+  leads                 Lead[]
+  bookings              Booking[]
+  allocations           Allocation[]
+  invoices              Invoice[]
+  invoiceLines          InvoiceLine[]
+  payments              Payment[]
+  refunds               Refund[]
+  paymentOrders         PaymentOrder[]
+  paymentAttempts       PaymentAttempt[]
+  providerEvents        ProviderEvent[]
+  ledgerEntries         LedgerEntry[]
+  receipts              Receipt[]
+  depositSettlements    DepositSettlement[]
+  settlementDeductions  SettlementDeduction[]
+  complaints            Complaint[]
+  complaintMessages     ComplaintMessage[]
+  visitors              Visitor[]
+  notices               Notice[]
+  expenses              Expense[]
+  subscriptions         Subscription[]
+  roles                 Role[]
+  rolePermissions       RolePermission[]
+  auditEvents           AuditEvent[]
+  supportTickets        SupportTicket[]
+  supportTicketMessages SupportTicketMessage[]
+  notificationLogs      NotificationLog[]
+  intakeRequests        IntakeRequest[]
+  changeRequests        ChangeRequest[]
+  reportRuns            ReportRun[]
+  links                 Link[]
+  linkCategories        LinkCategory[]
+  integrations          OrganizationIntegration[]
+  notificationSettings  NotificationSetting[]
+  whatsappTemplates     WhatsAppTemplate[]
+}
+
+model Property {
+  id                     String        @id @default(cuid())
+  organizationId         String
+  name                   String
+  address                String?
+  imageUrl               String?
+  type                   PropertyType?
+  googleSheetUrl         String?
+  googleFormUrl          String?
+  notificationEmail      String?
+  intakeLastSyncAt       DateTime?
+  intakeLastSyncRowCount Int           @default(0)
+  intakeLastSyncError    String?
+  isActive               Boolean       @default(true)
+  isPublished            Boolean       @default(false)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  buildings            Building[]
+  assignments          PropertyAssignment[]
+  tenants              Tenant[]
+  leads                Lead[]
+  bookings             Booking[]
+  complaints           Complaint[]
+  visitors             Visitor[]
+  notices              Notice[]
+  expenses             Expense[]
+  auditEvents          AuditEvent[]
+  intakeRequests       IntakeRequest[]
+  changeRequests       ChangeRequest[]
+  reportRuns           ReportRun[]
+  links                Link[]
+  notificationLogs     NotificationLog[]
+  notificationSettings NotificationSetting[]
+
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
+  @@index([organizationId])
+  @@index([isActive, isPublished, name])
+}
+
+model Building {
+  id             String   @id @default(cuid())
+  organizationId String
+  propertyId     String
+  name           String
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property     @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  floors       Floor[]
+
+  @@unique([propertyId, name])
+  @@index([organizationId])
+}
+
+model NotificationLog {
+  id                String              @id @default(cuid())
+  organizationId    String
+  propertyId        String?
+  tenantId          String?
+  invoiceId         String?
+  allocationId      String?
+  channel           NotificationChannel
+  type              NotificationType
+  status            NotificationStatus  @default(QUEUED)
+  recipient         String
+  templateName      String?
+  params            Json?
+  idempotencyKey    String
+  providerMessageId String?
+  attempts          Int                 @default(0)
+  failureCode       String?
+  failureReason     String?
+  skipReason        String?
+  queuedAt          DateTime            @default(now())
+  lastAttemptAt     DateTime?
+  sentAt            DateTime?
+  deliveredAt       DateTime?
+  readAt            DateTime?
+  retriedByUserId   String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  tenant       Tenant?      @relation(fields: [tenantId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  invoice      Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  allocation   Allocation?  @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  retriedBy    User?        @relation("NotificationRetryActor", fields: [retriedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, propertyId, createdAt])
+  @@index([organizationId, tenantId, createdAt])
+  @@index([organizationId, invoiceId])
+  @@index([providerMessageId])
+}
+
+model NotificationSetting {
+  id                          String  @id @default(cuid())
+  organizationId              String
+  propertyId                  String?
+  emailWelcomeEnabled         Boolean @default(false)
+  emailRentInvoiceEnabled     Boolean @default(false)
+  emailRentReminderEnabled    Boolean @default(false)
+  whatsappWelcomeEnabled      Boolean @default(false)
+  whatsappRentReminderEnabled Boolean @default(false)
+  reminderOffsetsDays         Int[]   @default([3])
+  sendHour                    Int     @default(10)
+  timezone                    String  @default("Asia/Kolkata")
+  paymentInstructions         String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([organizationId, propertyId])
+}
+
+model Floor {
+  id             String   @id @default(cuid())
+  organizationId String
+  buildingId     String
+  name           String
+  level          Int?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  building     Building     @relation(fields: [buildingId], references: [id], onDelete: Restrict)
+  rooms        Room[]
+
+  @@unique([buildingId, name])
+  @@index([organizationId])
+}
+
+model Room {
+  id             String   @id @default(cuid())
+  organizationId String
+  floorId        String
+  name           String
+  capacity       Int      @default(1)
+  isActive       Boolean  @default(true)
+  amenities      String[] @default([])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  floor        Floor        @relation(fields: [floorId], references: [id], onDelete: Restrict)
+  beds         Bed[]
+
+  @@unique([floorId, name])
+  @@index([organizationId])
+}
+
+model Bed {
+  id                 String   @id @default(cuid())
+  organizationId     String
+  roomId             String
+  name               String
+  monthlyRentPaise   BigInt?
+  depositAmountPaise BigInt   @default(0)
+  currency           String   @default("INR")
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  room         Room         @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  allocations  Allocation[]
+
+  @@unique([roomId, name])
+  @@index([organizationId])
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  phone           String?   @unique
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+  passwordHash    String
+  name            String
+  isActive        Boolean   @default(true)
+  isSuperAdmin    Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  memberships                      UserMembership[]
+  propertyAssigns                  PropertyAssignment[]
+  residentTenants                  Tenant[]
+  auditEvents                      AuditEvent[]
+  paymentOrders                    PaymentOrder[]         @relation("PaymentOrderCreator")
+  refundRequests                   Refund[]               @relation("RefundRequester")
+  ledgerEntries                    LedgerEntry[]          @relation("LedgerEntryCreator")
+  settlementsCreated               DepositSettlement[]    @relation("SettlementCreator")
+  settlementsApproved              DepositSettlement[]    @relation("SettlementApprover")
+  supportTicketsCreated            SupportTicket[]        @relation("SupportTicketCreator")
+  supportTicketMessages            SupportTicketMessage[] @relation("SupportTicketMessageCreator")
+  assignedComplaints               Complaint[]            @relation("ComplaintAssignee")
+  complaintMessages                ComplaintMessage[]     @relation("ComplaintMessageCreator")
+  reviewedIntakeRequests           IntakeRequest[]        @relation("IntakeReviewer")
+  inventoryChangeRequestsRequested ChangeRequest[]        @relation("ChangeRequestRequester")
+  inventoryChangeRequestsReviewed  ChangeRequest[]        @relation("ChangeRequestReviewer")
+  reportRunsGenerated              ReportRun[]            @relation("ReportRunGenerator")
+  retriedNotifications             NotificationLog[]      @relation("NotificationRetryActor")
+}
+
+model UserMembership {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String
+  roleId         String
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role         Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  assignments  PropertyAssignment[]
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+}
+
+model Role {
+  id             String   @id @default(cuid())
+  organizationId String?
+  name           String
+  key            String
+  isSystem       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization?    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  permissions  RolePermission[]
+  memberships  UserMembership[]
+
+  @@unique([organizationId, key])
+  @@unique([id, organizationId])
+  @@index([organizationId])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  organizationId String?
+  roleId         String
+  permissionId   String
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role         Role?         @relation(fields: [roleId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  permission   Permission    @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([organizationId])
+}
+
+model PropertyAssignment {
+  id             String   @id @default(cuid())
+  organizationId String
+  propertyId     String
+  membershipId   String
+  userId         String
+  createdAt      DateTime @default(now())
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property       @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  membership   UserMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, propertyId, membershipId])
+  @@index([organizationId])
+}
+
+model Tenant {
+  id                      String    @id @default(cuid())
+  organizationId          String
+  propertyId              String?
+  userId                  String?
+  firstName               String
+  lastName                String
+  email                   String?
+  phone                   String?
+  dateOfBirth             DateTime?
+  governmentIdDocumentUrl String?
+  whatsappConsentAt       DateTime?
+  whatsappConsentSource   String?
+  whatsappOptedOutAt      DateTime?
+  emailOptedOutAt         DateTime?
+  isActive                Boolean   @default(true)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property         Property?         @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  user             User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  allocations      Allocation[]
+  invoices         Invoice[]
+  complaints       Complaint[]
+  visitors         Visitor[]
+  leadsConverted   Lead[]            @relation("LeadConvertedTenant")
+  intakeRequests   IntakeRequest[]   @relation("IntakeRequestTenant")
+  notificationLogs NotificationLog[]
+
+  @@unique([organizationId, userId])
+  @@unique([id, organizationId])
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([organizationId, email])
+  @@index([organizationId, phone])
+}
+
+model IntakeRequest {
+  id                      String              @id @default(cuid())
+  organizationId          String
+  propertyId              String
+  tenantId                String?
+  sheetRowKey             String
+  rawData                 Json
+  expectedMoveOutDate     DateTime?
+  governmentIdDocumentUrl String?
+  validationErrors        String[]            @default([])
+  status                  IntakeRequestStatus @default(PENDING)
+  rejectionReason         String?
+  reviewedBy              String?
+  reviewedAt              DateTime?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property     @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  reviewer     User?        @relation("IntakeReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+  tenant       Tenant?      @relation("IntakeRequestTenant", fields: [tenantId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([organizationId, tenantId])
+  @@unique([organizationId, propertyId, sheetRowKey])
+  @@index([organizationId, propertyId, status, createdAt])
+}
+
+model Lead {
+  id                String     @id @default(cuid())
+  organizationId    String
+  propertyId        String?
+  convertedTenantId String?
+  name              String
+  email             String?
+  phone             String?
+  source            String?
+  requirement       String?
+  followUpAt        DateTime?
+  status            LeadStatus @default(NEW)
+  notes             String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property        Property?    @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  convertedTenant Tenant?      @relation("LeadConvertedTenant", fields: [convertedTenantId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  bookings        Booking[]
+
+  @@unique([organizationId, convertedTenantId])
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, propertyId, source, createdAt])
+  @@index([organizationId, propertyId, followUpAt])
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  organizationId  String
+  propertyId      String?
+  leadId          String?
+  status          BookingStatus @default(PENDING)
+  requestedMoveIn DateTime?
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model Allocation {
+  id                    String           @id @default(cuid())
+  organizationId        String
+  tenantId              String
+  bedId                 String
+  status                AllocationStatus @default(ACTIVE)
+  startedAt             DateTime
+  expectedMoveOutDate   DateTime?
+  moveOutReminderSentAt DateTime?
+  endedAt               DateTime?
+  reason                String?
+  rentAmountPaise       BigInt           @default(0)
+  depositAmountPaise    BigInt           @default(0)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  bed                Bed                 @relation(fields: [bedId], references: [id], onDelete: Restrict)
+  invoices           Invoice[]
+  invoiceLines       InvoiceLine[]
+  depositSettlements DepositSettlement[]
+  notificationLogs   NotificationLog[]
+
+  @@index([organizationId])
+  @@index([organizationId, bedId, status])
+  @@index([organizationId, tenantId])
+}
+
+model Invoice {
+  id                  String        @id @default(cuid())
+  organizationId      String
+  tenantId            String?
+  allocationId        String?
+  depositSettlementId String?       @unique
+  number              String
+  kind                InvoiceKind   @default(GENERAL)
+  status              InvoiceStatus @default(DRAFT)
+  currency            String        @default("INR")
+  subtotalPaise       BigInt
+  taxPaise            BigInt        @default(0)
+  totalPaise          BigInt
+  voidReason          String?
+  dueAt               DateTime?
+  issuedAt            DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  tenant               Tenant?               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  allocation           Allocation?           @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  depositSettlement    DepositSettlement?    @relation(fields: [depositSettlementId], references: [id], onDelete: Restrict)
+  lines                InvoiceLine[]
+  payments             Payment[]
+  paymentOrders        PaymentOrder[]
+  ledgerEntries        LedgerEntry[]
+  settlementDeductions SettlementDeduction[]
+  notificationLogs     NotificationLog[]
+
+  @@unique([organizationId, number])
+  @@index([organizationId, status])
+  @@index([organizationId, tenantId])
+}
+
+model InvoiceLine {
+  id             String    @id @default(cuid())
+  organizationId String
+  invoiceId      String
+  allocationId   String?
+  description    String
+  quantity       Decimal   @default(1) @db.Decimal(12, 3)
+  unitPricePaise BigInt
+  amountPaise    BigInt
+  periodStart    DateTime?
+  periodEnd      DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invoice      Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  allocation   Allocation?  @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, allocationId, periodStart, periodEnd])
+  @@index([organizationId])
+  @@index([invoiceId])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  organizationId    String
+  invoiceId         String?
+  paymentOrderId    String?       @unique
+  amountPaise       BigInt
+  currency          String        @default("INR")
+  status            PaymentStatus @default(PENDING)
+  provider          String
+  providerRef       String?
+  webhookVerifiedAt DateTime?
+  paidAt            DateTime?
+  recordedAt        DateTime      @default(now())
+
+  organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invoice       Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  paymentOrder  PaymentOrder? @relation(fields: [paymentOrderId], references: [id], onDelete: Restrict)
+  refunds       Refund[]
+  ledgerEntries LedgerEntry[]
+
+  @@unique([organizationId, provider, providerRef])
+  @@index([organizationId, status])
+  @@index([organizationId, invoiceId])
+}
+
+model Refund {
+  id                  String       @id @default(cuid())
+  organizationId      String
+  paymentId           String
+  amountPaise         BigInt
+  currency            String       @default("INR")
+  reason              String
+  method              RefundMethod @default(RAZORPAY)
+  status              RefundStatus @default(PENDING)
+  providerRef         String?
+  referenceNumber     String?
+  idempotencyKey      String?
+  requestedByUserId   String?
+  depositSettlementId String?
+  processedAt         DateTime?
+  createdAt           DateTime     @default(now())
+
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  payment           Payment            @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  requestedBy       User?              @relation("RefundRequester", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  depositSettlement DepositSettlement? @relation(fields: [depositSettlementId], references: [id], onDelete: Restrict)
+  ledgerEntries     LedgerEntry[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@unique([providerRef])
+  @@index([organizationId])
+  @@index([paymentId])
+}
+
+model PaymentOrder {
+  id              String             @id @default(cuid())
+  organizationId  String
+  invoiceId       String
+  amountPaise     BigInt
+  currency        String             @default("INR")
+  status          PaymentOrderStatus @default(CREATING)
+  provider        String             @default("razorpay")
+  razorpayOrderId String?            @unique
+  idempotencyKey  String
+  expiresAt       DateTime
+  createdByUserId String
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invoice      Invoice          @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  createdBy    User             @relation("PaymentOrderCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  payment      Payment?
+  attempts     PaymentAttempt[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, invoiceId, status])
+}
+
+model ProviderEvent {
+  id                String   @id @default(cuid())
+  organizationId    String?
+  provider          String   @default("razorpay")
+  eventId           String   @unique
+  eventType         String
+  razorpayPaymentId String?
+  rawPayload        Json
+  signatureVerified Boolean
+  receivedAt        DateTime @default(now())
+
+  organization Organization?   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  attempt      PaymentAttempt?
+
+  @@index([organizationId, receivedAt])
+  @@index([razorpayPaymentId])
+}
+
+model PaymentAttempt {
+  id                String               @id @default(cuid())
+  organizationId    String
+  paymentOrderId    String
+  providerEventId   String?              @unique
+  razorpayPaymentId String?
+  eventType         String
+  status            PaymentAttemptStatus
+  amountPaise       BigInt?
+  currency          String?
+  signatureVerified Boolean
+  createdAt         DateTime             @default(now())
+
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  paymentOrder  PaymentOrder   @relation(fields: [paymentOrderId], references: [id], onDelete: Restrict)
+  providerEvent ProviderEvent? @relation(fields: [providerEventId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, paymentOrderId, createdAt])
+  @@index([razorpayPaymentId])
+}
+
+model LedgerEntry {
+  id                String          @id @default(cuid())
+  organizationId    String
+  invoiceId         String?
+  paymentId         String?
+  refundId          String?
+  type              LedgerEntryType
+  direction         LedgerDirection
+  amountPaise       BigInt
+  razorpayPaymentId String?         @unique
+  reversesEntryId   String?         @unique
+  reason            String?
+  createdByUserId   String?
+  createdAt         DateTime        @default(now())
+
+  organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invoice       Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  payment       Payment?      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  refund        Refund?       @relation(fields: [refundId], references: [id], onDelete: Restrict)
+  createdBy     User?         @relation("LedgerEntryCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  reversesEntry LedgerEntry?  @relation("LedgerReversal", fields: [reversesEntryId], references: [id], onDelete: Restrict)
+  reversedBy    LedgerEntry[] @relation("LedgerReversal")
+  receipt       Receipt?
+
+  @@index([organizationId, invoiceId, createdAt])
+  @@index([organizationId, paymentId, createdAt])
+  @@index([refundId])
+}
+
+model Receipt {
+  id             String              @id @default(cuid())
+  organizationId String
+  ledgerEntryId  String              @unique
+  number         BigInt
+  documentType   ReceiptDocumentType
+  issuedAt       DateTime            @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  ledgerEntry  LedgerEntry  @relation(fields: [ledgerEntryId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, number])
+  @@index([organizationId, issuedAt])
+}
+
+model DepositSettlement {
+  id                     String                  @id @default(cuid())
+  organizationId         String
+  allocationId           String
+  depositHeldPaise       BigInt
+  prepaidRentCreditPaise BigInt                  @default(0)
+  totalDeductionsPaise   BigInt
+  refundPaise            BigInt
+  shortfallPaise         BigInt
+  status                 DepositSettlementStatus @default(DRAFT)
+  reason                 String
+  createdByUserId        String
+  approvedByUserId       String?
+  approvedAt             DateTime?
+  deadlineAt             DateTime
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  allocation   Allocation            @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  createdBy    User                  @relation("SettlementCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  approvedBy   User?                 @relation("SettlementApprover", fields: [approvedByUserId], references: [id], onDelete: Restrict)
+  deductions   SettlementDeduction[]
+  refunds      Refund[]
+  invoice      Invoice?
+
+  @@index([organizationId, status, deadlineAt])
+}
+
+model SettlementDeduction {
+  id             String                  @id @default(cuid())
+  organizationId String
+  settlementId   String
+  invoiceId      String?
+  type           SettlementDeductionType
+  amountPaise    BigInt
+  reason         String
+  note           String?
+  createdAt      DateTime                @default(now())
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  settlement   DepositSettlement @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  invoice      Invoice?          @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, settlementId])
+}
+
+model Complaint {
+  id             String            @id @default(cuid())
+  organizationId String
+  propertyId     String?
+  tenantId       String?
+  ticketNumber   Int
+  subject        String
+  description    String
+  category       String?
+  priority       ComplaintPriority @default(MEDIUM)
+  assigneeUserId String?
+  status         ComplaintStatus   @default(OPEN)
+  resolvedAt     DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?          @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  tenant       Tenant?            @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  assignee     User?              @relation("ComplaintAssignee", fields: [assigneeUserId], references: [id], onDelete: SetNull)
+  messages     ComplaintMessage[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, ticketNumber])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, propertyId, status, createdAt])
+  @@index([organizationId, assigneeUserId, status, createdAt])
+}
+
+model ComplaintMessage {
+  id              String   @id @default(cuid())
+  organizationId  String
+  complaintId     String
+  createdByUserId String?
+  body            String
+  createdAt       DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  complaint    Complaint    @relation(fields: [complaintId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  creator      User?        @relation("ComplaintMessageCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, complaintId, createdAt])
+}
+
+model Visitor {
+  id             String        @id @default(cuid())
+  organizationId String
+  propertyId     String?
+  tenantId       String?
+  name           String
+  phone          String?
+  purpose        String?
+  status         VisitorStatus @default(EXPECTED)
+  expectedAt     DateTime?
+  checkedInAt    DateTime?
+  checkedOutAt   DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  tenant       Tenant?      @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model Notice {
+  id             String    @id @default(cuid())
+  organizationId String
+  propertyId     String?
+  title          String
+  body           String
+  publishedAt    DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+}
+
+model Expense {
+  id             String        @id @default(cuid())
+  organizationId String
+  propertyId     String?
+  description    String
+  category       String
+  amountPaise    BigInt
+  currency       String        @default("INR")
+  status         ExpenseStatus @default(DRAFT)
+  incurredAt     DateTime
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model Plan {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String?
+  pricePaise  BigInt
+  currency    String   @default("INR")
+  interval    String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id             String             @id @default(cuid())
+  organizationId String
+  planId         String
+  status         SubscriptionStatus @default(ACTIVE)
+  startedAt      DateTime
+  endsAt         DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  plan         Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+}
+
+model AuditEvent {
+  id             String   @id @default(cuid())
+  organizationId String
+  propertyId     String?
+  actorUserId    String?
+  action         String
+  entityType     String
+  entityId       String?
+  reason         String?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  actor        User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([organizationId, propertyId, createdAt])
+  @@index([organizationId, entityType, entityId])
+  @@index([organizationId, action])
+}
+
+model ChangeRequest {
+  id              String                  @id @default(cuid())
+  organizationId  String
+  propertyId      String?
+  entityType      ChangeRequestEntityType
+  entityId        String
+  action          ChangeRequestAction
+  proposedValues  Json?
+  reason          String
+  requestedBy     String
+  status          ChangeRequestStatus     @default(PENDING)
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  requester    User         @relation("ChangeRequestRequester", fields: [requestedBy], references: [id], onDelete: Restrict)
+  reviewer     User?        @relation("ChangeRequestReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, propertyId, status])
+  @@index([organizationId, entityType, entityId])
+}
+
+model ReportRun {
+  id             String        @id @default(cuid())
+  organizationId String
+  name           String
+  type           ReportRunType
+  propertyId     String?
+  periodStart    DateTime
+  periodEnd      DateTime
+  parameters     Json
+  generatedById  String
+  generatedAt    DateTime      @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?    @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  generatedBy  User         @relation("ReportRunGenerator", fields: [generatedById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, generatedAt])
+  @@index([organizationId, propertyId, generatedAt])
+}
+
+model LinkCategory {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  links        Link[]
+
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
+  @@index([organizationId])
+}
+
+model Link {
+  id             String   @id @default(cuid())
+  organizationId String
+  propertyId     String?
+  categoryId     String?
+  title          String
+  type           LinkType
+  url            String
+  description    String?
+  isFavourite    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  property     Property?     @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  category     LinkCategory? @relation(fields: [categoryId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([organizationId, propertyId, createdAt])
+  @@index([organizationId, type, createdAt])
+  @@index([organizationId, categoryId])
+  @@index([organizationId, isFavourite, createdAt])
+}
+
+model SupportTicket {
+  id             String                @id @default(cuid())
+  organizationId String
+  createdBy      String
+  subject        String
+  status         SupportTicketStatus   @default(OPEN)
+  priority       SupportTicketPriority @default(NORMAL)
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  creator      User                   @relation("SupportTicketCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  messages     SupportTicketMessage[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status, createdAt])
+}
+
+model SupportTicketMessage {
+  id             String   @id @default(cuid())
+  organizationId String
+  ticketId       String
+  createdBy      String
+  body           String
+  createdAt      DateTime @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  ticket       SupportTicket @relation(fields: [ticketId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  creator      User          @relation("SupportTicketMessageCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, ticketId, createdAt])
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum IntegrationStatus {
+  NOT_CONFIGURED
+  PENDING_VERIFICATION
+  CONNECTED
+  ERROR
+  DISCONNECTED
+}
+
+// One row per organization per channel. Secrets are stored encrypted
+// (AES-256-GCM) and are never returned by the API.
+model OrganizationIntegration {
+  id                String              @id @default(cuid())
+  organizationId    String
+  channel           NotificationChannel
+  status            IntegrationStatus   @default(NOT_CONFIGURED)
+  displayName       String?
+  fromAddress       String?
+  config            Json?
+  secretsEncrypted  String?
+  secretsKeyVersion Int?
+  lastVerifiedAt    DateTime?
+  lastTestAt        DateTime?
+  lastError         String?
+  connectedByUserId String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, channel])
+  @@index([organizationId])
+}
+
+model WhatsAppTemplate {
+  id              String                 @id @default(cuid())
+  organizationId  String
+  type            WhatsAppTemplateType
+  name            String
+  language        String
+  category        String
+  status          WhatsAppTemplateStatus @default(DRAFT)
+  metaTemplateId  String?
+  rejectionReason String?
+  lastSyncedAt    DateTime?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, type])
+  @@unique([organizationId, name, language])
+  @@index([organizationId, status])
+}

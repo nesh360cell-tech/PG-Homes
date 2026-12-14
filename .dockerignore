@@ -1,0 +1,11 @@
+.git
+.github
+.dart_tool
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+**/coverage
+**/build
+backups
